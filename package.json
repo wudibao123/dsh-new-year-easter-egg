@@ -1,0 +1,37 @@
+{
+  "name": "@local/new-year-easter-egg",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "New Year easter egg for DSH: WebGL fireworks with a big happy new yenr! title, hidden direct-link audio (sound only), a model that proactively sends happy new yenr happy new yenr, and a stick-figure 67 swap (2026 to 2027) doing the alternating 7-then-6 gesture at equal peak height for years rolling over from ...6 to ...7. Preview it from DSH Settings.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings-general"
+      ]
+    }
+  }
+}

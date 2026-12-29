@@ -1,0 +1,3 @@
+- insert:
+    - id: new-year-easter-egg
+      name: '@local/new-year-easter-egg'
