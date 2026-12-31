@@ -1,6 +1,8 @@
 /* Client half of the New Year easter egg.
  *
  * Everything visual after the click stays in the browser:
+ *   - Countdown: a 10-to-1 New Year countdown over the dark backdrop. Auto starts it
+ *     10 seconds before local midnight; previews always start with the same countdown.
  *   - Stage 1: a WebGL fireworks show with a giant two-line "happy new yenr!" title.
  *   - Stage 2 (years ...6 -> ...7 only, or when previewing): a WebGL stick figure
  *     takes the 6 out of 2026 into its left hand and holds a 7 in its right hand,
@@ -26,6 +28,7 @@ window.__ModuleLoader__.load({
 
     const NS = 'newYearEasterEgg'
     const ROUTE_PREFIX = '/new-year-easter-egg'
+    const COUNTDOWN_MS = 10000
     const SHOW1_MS = 9000
     const STAGE2_MS = 12700
     const AUTO_KEY = 'dsh-new-year-easter-egg-auto-year'
@@ -38,15 +41,16 @@ window.__ModuleLoader__.load({
       nav: '新年彩蛋',
       title: '新年彩蛋',
       banner: 'happy new yenr!',
+      countdownLabel: '新年倒计时',
       tagline: '每年 1 月 1 日，为 DSH 放一场烟花。',
-      description: '每年 1 月 1 日自动触发：WebGL 烟花和巨大的 happy new yenr! 标题一起登场，音频在后台播放（只播声音，不显示任何网页或播放器界面），模型也会被提醒对你说 happy new yenr happy new yenr。到了 2026→2027、2036→2037 这类跨年，还会进入第二阶段：火柴人把 2026 的 6 拿在左手、7 拿在右手，举在胸前，然后像 67 梗的手势那样，7 先抬上去再放下，接着 6 抬上去再放下，两边轮流在胸前上下摆动；两边抬到同样高，6 不会高过 7。最后把 6 扔掉，把 7 换上去，变成 2027。',
+      description: '每年 1 月 1 日自动触发：先来 10 秒新年倒计时，随后 WebGL 烟花和巨大的 happy new yenr! 标题一起登场，音频在后台播放（只播声音，不显示任何网页或播放器界面），模型也会被提醒对你说 happy new yenr happy new yenr。到了 2026→2027、2036→2037 这类跨年，还会进入第二阶段：火柴人把 2026 的 6 拿在左手、7 拿在右手，举在胸前，然后像 67 梗的手势那样，7 先抬上去再放下，接着 6 抬上去再放下，两边轮流在胸前上下摆动；两边抬到同样高，6 不会高过 7。最后把 6 扔掉，把 7 换上去，变成 2027。',
       scheduleTitle: '自动触发',
       statusOnNewYear: '今天是 1 月 1 日，新年彩蛋正在生效。',
       statusPreview: '预览生效中：模型的新年提醒已生效。',
       statusIdle: '今天不是元旦，彩蛋在休息。',
       nextLabel: '下一次自动触发',
       previewTitle: '预览',
-      previewBody: '点击后立即播放完整彩蛋：烟花、音效、火柴人 67 换字依次登场，同时让模型主动给你发送 happy new yenr happy new yenr。预览时火柴人阶段一定会出现，方便随时检查；自动触发时它只在 2026→2027、2036→2037 这类跨年出现。',
+      previewBody: '点击后先进入 10 秒倒计时，随后完整彩蛋登场：烟花、音效、火柴人 67 换字依次播放，同时让模型主动给你发送 happy new yenr happy new yenr。预览时火柴人阶段一定会出现，方便随时检查；自动触发时它只在 2026→2027、2036→2037 这类跨年出现。',
       previewButton: '预览完整彩蛋',
       previewStickmanButton: '只看火柴人 67',
       previewing: '彩蛋播放中…',
@@ -63,22 +67,23 @@ window.__ModuleLoader__.load({
       fallbackTitle: 'happy new yenr!',
       fallbackSwap: '2026 → 2027',
       noWebgl: '当前环境不支持 WebGL，已切换为静态画面。',
-      note: '自动触发的节目：普通年份只有烟花与音频；年份从 …6 跨到 …7 时（26-27、36-37、46-47……）会接着播放火柴人 67 换字。音频使用指定的直链 M4A，只播放声音，不显示播放器或网页界面。',
+      note: '自动触发的节目：跨年前 10 秒开始倒计时，零点准时放烟花；普通年份只有烟花与音频，年份从 …6 跨到 …7 时（26-27、36-37、46-47……）会接着播放火柴人 67 换字。音频使用指定的直链 M4A，只播放声音，不显示播放器或网页界面。',
     }
 
     const en = {
       nav: 'New Year easter egg',
       title: 'New Year easter egg',
       banner: 'happy new yenr!',
+      countdownLabel: 'New Year countdown',
       tagline: 'A little fireworks show for DSH every January 1.',
-      description: 'Every January 1 the easter egg fires automatically: WebGL fireworks and a huge happy new yenr! title, the soundtrack plays in the background as sound only with no webpage or player UI, and the model proactively says happy new yenr happy new yenr to you. When a year ending in 6 rolls over into one ending in 7 (2026 to 2027, 2036 to 2037, and so on), a second stage follows: a stick figure takes the 6 from 2026 into its left hand and holds a 7 in its right hand, both in front of its chest. It then does the 67 meme gesture: the 7 side goes up and down first, then the 6 side goes up and down, alternating at chest height, with both sides reaching exactly the same peak height so the 6 never rises above the 7. Finally the 6 is thrown away and the 7 is put in its place: 2027.',
+      description: 'Every January 1 the easter egg fires automatically: a 10-second New Year countdown comes first, then WebGL fireworks and a huge happy new yenr! title arrive, the soundtrack plays in the background as sound only with no webpage or player UI, and the model proactively says happy new yenr happy new yenr to you. When a year ending in 6 rolls over into one ending in 7 (2026 to 2027, 2036 to 2037, and so on), a second stage follows: a stick figure takes the 6 from 2026 into its left hand and holds a 7 in its right hand, both in front of its chest. It then does the 67 meme gesture: the 7 side goes up and down first, then the 6 side goes up and down, alternating at chest height, with both sides reaching exactly the same peak height so the 6 never rises above the 7. Finally the 6 is thrown away and the 7 is put in its place: 2027.',
       scheduleTitle: 'Automatic trigger',
       statusOnNewYear: 'It is January 1 - the New Year easter egg is active today.',
       statusPreview: 'Preview active: the model\'s New Year reminder is in effect.',
       statusIdle: 'It is not New Year\'s Day - the easter egg is resting.',
       nextLabel: 'Next automatic trigger',
       previewTitle: 'Preview',
-      previewBody: 'Play the whole easter egg right away: fireworks, sound and the stick figure 67 swap follow one another, and the model proactively sends you happy new yenr happy new yenr. Previews always include the stick-figure stage so you can check it any time; automatic triggers show it only for 2026 to 2027, 2036 to 2037 and so on.',
+      previewBody: 'Start with a 10-second countdown, then the whole easter egg plays: fireworks, sound and the stick figure 67 swap follow one another, and the model proactively sends you happy new yenr happy new yenr. Previews always include the stick-figure stage so you can check it any time; automatic triggers show it only for 2026 to 2027, 2036 to 2037 and so on.',
       previewButton: 'Preview full show',
       previewStickmanButton: 'Stick figure 67 only',
       previewing: 'Show is playing…',
@@ -95,7 +100,7 @@ window.__ModuleLoader__.load({
       fallbackTitle: 'happy new yenr!',
       fallbackSwap: '2026 → 2027',
       noWebgl: 'WebGL is unavailable here; showing a static picture instead.',
-      note: 'Automatic programme: ordinary years show only the fireworks and audio. Years rolling over from …6 to …7 (26-27, 36-37, 46-47 and so on) continue with the stick-figure 67 swap. The audio is the supplied direct M4A link; only sound is played, never the player UI.',
+      note: 'Automatic programme: the countdown starts 10 seconds before New Year and fireworks begin exactly at midnight. Ordinary years show only the fireworks and audio. Years rolling over from …6 to …7 (26-27, 36-37, 46-47 and so on) continue with the stick-figure 67 swap. The audio is the supplied direct M4A link; only sound is played, never the player UI.',
     }
 
     /* ------------------------------------------------------------------ */
@@ -1543,7 +1548,39 @@ window.__ModuleLoader__.load({
 .nye-ov-sound { border-color:rgba(255,214,102,0.7); color:#ffe9a8; animation:nye-ov-nudge 1.6s ease-in-out infinite; }
 @keyframes nye-ov-nudge { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-2px); } }
 .nye-ov-hint { position:absolute; left:50%; bottom:max(20px, env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:2; max-width:92vw; text-align:center; font-size:12px; line-height:18px; letter-spacing:0.04em; color:rgba(225,232,255,0.66); pointer-events:none; text-shadow:0 1px 6px rgba(0,0,0,0.6); }
+.nye-cd-layer { position:absolute; inset:0; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; pointer-events:none; }
+.nye-cd-title { font-family:"Arial Black","Segoe UI Black","Microsoft YaHei",sans-serif; font-weight:900; font-size:clamp(20px, 3.2vw, 42px); line-height:1.15; letter-spacing:-0.01em; white-space:nowrap; background:linear-gradient(90deg,#ffe66b,#ffb347,#ff7ab8,#c78bff,#66d9ff,#9dffcf); -webkit-background-clip:text; background-clip:text; color:transparent; opacity:0.95; }
+.nye-cd-num { font-family:"Arial Black","Segoe UI Black","Impact","Microsoft YaHei",sans-serif; font-weight:900; font-size:clamp(140px, 34vh, 360px); line-height:0.95; letter-spacing:-0.04em; font-variant-numeric:tabular-nums; background:linear-gradient(180deg,#fff8d6 0%,#ffd166 34%,#ff7ab8 72%,#c78bff 100%); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 0 28px rgba(255,190,90,0.55)) drop-shadow(0 0 68px rgba(255,90,180,0.32)); animation:nye-cd-pop 0.42s cubic-bezier(0.2,1.5,0.4,1) both; }
+@keyframes nye-cd-pop { 0% { opacity:0.25; transform:scale(1.45); } 60% { opacity:1; } 100% { opacity:1; transform:scale(1); } }
+.nye-cd-barwrap { width:min(360px, 60vw); height:6px; margin-top:8px; border-radius:999px; overflow:hidden; background:rgba(255,255,255,0.14); box-shadow:0 0 18px rgba(255,180,110,0.15); }
+.nye-cd-bar { display:block; width:100%; height:100%; border-radius:inherit; transform-origin:left center; background:linear-gradient(90deg,#ffe66b,#ff7ab8,#66d9ff); animation-name:nye-cd-bar; animation-timing-function:linear; animation-fill-mode:forwards; }
+@keyframes nye-cd-bar { from { transform:scaleX(1); } to { transform:scaleX(0); } }
 `
+
+    /** Big 10-to-1 countdown layer shown over the dark backdrop before a show begins. */
+    function CountdownLayer(props) {
+      const durationMs = Math.max(500, Number(props.durationMs) || COUNTDOWN_MS)
+      const [seconds, setSeconds] = useState(() => Math.max(1, Math.ceil(durationMs / 1000)))
+      useEffect(() => {
+        const startedAt = performance.now()
+        const tick = () => {
+          const left = Math.max(0, durationMs - (performance.now() - startedAt))
+          setSeconds(Math.max(1, Math.ceil(left / 1000)))
+        }
+        tick()
+        const id = window.setInterval(tick, 50)
+        return () => window.clearInterval(id)
+      }, [durationMs])
+      return h('div', {
+        className: 'nye-cd-layer', role: 'status', 'aria-live': 'assertive', 'aria-label': props.label,
+      },
+        props.banner ? h('div', { className: 'nye-cd-title' }, props.banner) : null,
+        h('div', { className: 'nye-cd-num', key: seconds }, String(seconds)),
+        h('div', { className: 'nye-cd-barwrap' },
+          h('span', { className: 'nye-cd-bar', style: { animationDuration: durationMs + 'ms' } })
+        )
+      )
+    }
 
     function FireworkIcon() {
       return h('svg', { className: 'nye-button-icon', viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': 'true' },
@@ -1627,7 +1664,7 @@ window.__ModuleLoader__.load({
           // Start the show and its audio synchronously inside the click gesture.
           bus.emit({ type: 'play', plan, source: 'preview' })
           if (playTimer.current) window.clearTimeout(playTimer.current)
-          const totalMs = plan === 'full' ? SHOW1_MS + STAGE2_MS : (plan === 'stickman' ? STAGE2_MS : SHOW1_MS)
+          const totalMs = COUNTDOWN_MS + (plan === 'full' ? SHOW1_MS + STAGE2_MS : (plan === 'stickman' ? STAGE2_MS : SHOW1_MS))
           playTimer.current = window.setTimeout(() => {
             setPlaying(false)
             playTimer.current = null
@@ -1711,7 +1748,7 @@ window.__ModuleLoader__.load({
     /* Frame-wide overlay (renders nothing while idle)                     */
     /* ------------------------------------------------------------------ */
 
-    const STAGE_DURATION = { fireworks: SHOW1_MS, stickman: STAGE2_MS }
+    const STAGE_DURATION = { countdown: COUNTDOWN_MS, fireworks: SHOW1_MS, stickman: STAGE2_MS }
 
     function makeOverlay(t, bus, readCurrentSessionId) {
       return function NewYearOverlay() {
@@ -1726,8 +1763,13 @@ window.__ModuleLoader__.load({
         const synthRef = useRef(null)
         const seqRef = useRef(0)
         const autoFiredRef = useRef(null)
+        const autoGreetTimerRef = useRef(null)
 
         const finish = useCallback(() => {
+          if (autoGreetTimerRef.current !== null) {
+            window.clearTimeout(autoGreetTimerRef.current)
+            autoGreetTimerRef.current = null
+          }
           const bgm = bgmRef.current
           bgmRef.current = null
           if (bgm) { try { bgm.stop(380) } catch { /* ignore */ } }
@@ -1745,7 +1787,10 @@ window.__ModuleLoader__.load({
         const startShow = useCallback((request) => {
           const req = request || {}
           const plan = req.plan === 'fireworks' || req.plan === 'stickman' ? req.plan : 'full'
-          const stages = plan === 'full' ? ['fireworks', 'stickman'] : [plan]
+          const stages = ['countdown', ...(plan === 'full' ? ['fireworks', 'stickman'] : [plan])]
+          const countdownMs = Number.isFinite(req.countdownMs) && req.countdownMs > 0
+            ? Math.max(500, Math.min(COUNTDOWN_MS, req.countdownMs))
+            : COUNTDOWN_MS
 
           // Tear down any previous soundtrack / synth before starting the new show.
           const oldBgm = bgmRef.current
@@ -1780,7 +1825,7 @@ window.__ModuleLoader__.load({
 
           seqRef.current += 1
           setStep(0)
-          setShow({ id: seqRef.current, stages, source: req.source || 'preview' })
+          setShow({ id: seqRef.current, stages, source: req.source || 'preview', countdownMs })
         }, [])
 
         const enableSound = useCallback(() => {
@@ -1804,6 +1849,10 @@ window.__ModuleLoader__.load({
         // Never leave a detached Audio element or AudioContext playing after an HMR
         // reload, plugin disable, or slot remount removes the overlay.
         useEffect(() => () => {
+          if (autoGreetTimerRef.current !== null) {
+            window.clearTimeout(autoGreetTimerRef.current)
+            autoGreetTimerRef.current = null
+          }
           const bgm = bgmRef.current
           bgmRef.current = null
           if (bgm) { try { bgm.stop(0) } catch { /* ignore */ } }
@@ -1821,26 +1870,53 @@ window.__ModuleLoader__.load({
           }
         }, [show])
 
-        // Automatic trigger: once per browser per year, on January 1 local time.
+        // Automatic trigger: once per browser per year. The countdown is scheduled to
+        // begin 10 seconds before local midnight so fireworks hit exactly at 00:00:00;
+        // if the page is opened later on January 1, the same show still plays.
         useEffect(() => {
           const check = () => {
             const now = new Date()
-            if (!isNewYearDay(now)) return
-            const year = now.getFullYear()
-            if (autoFiredRef.current === year) return
+            const nowMs = now.getTime()
+            let fireYear = null
+            let countdownMs = COUNTDOWN_MS
+            let greetDelay = 0
+            if (isNewYearDay(now)) {
+              fireYear = now.getFullYear()
+            } else if (now.getMonth() === 11 && now.getDate() === 31) {
+              const next = nextNewYear(now)
+              const remaining = next.getTime() - nowMs
+              if (remaining > 0 && remaining <= COUNTDOWN_MS) {
+                fireYear = next.getFullYear()
+                countdownMs = Math.max(500, remaining)
+                greetDelay = remaining
+              }
+            }
+            if (fireYear === null) return
+            if (autoFiredRef.current === fireYear) return
             let already = false
             try {
-              already = window.localStorage.getItem(AUTO_KEY) === String(year)
-              if (!already) window.localStorage.setItem(AUTO_KEY, String(year))
+              already = window.localStorage.getItem(AUTO_KEY) === String(fireYear)
+              if (!already) window.localStorage.setItem(AUTO_KEY, String(fireYear))
             } catch { /* storage unavailable: still fire once per mount */ }
-            autoFiredRef.current = year
+            autoFiredRef.current = fireYear
             if (already) return
-            startShow({ plan: isSixToSevenNewYear(now) ? 'full' : 'fireworks', source: 'auto' })
-            notifyAutoTrigger(readCurrentSessionId()).catch(() => { /* the show still runs if the Host is unreachable */ })
+            const plan = fireYear % 10 === 7 ? 'full' : 'fireworks'
+            startShow({ plan, source: 'auto', countdownMs })
+            if (autoGreetTimerRef.current !== null) window.clearTimeout(autoGreetTimerRef.current)
+            autoGreetTimerRef.current = window.setTimeout(() => {
+              autoGreetTimerRef.current = null
+              notifyAutoTrigger(readCurrentSessionId()).catch(() => { /* the show still runs if the Host is unreachable */ })
+            }, Math.max(0, greetDelay))
           }
           check()
-          const id = window.setInterval(check, 15000)
-          return () => window.clearInterval(id)
+          const id = window.setInterval(check, 250)
+          return () => {
+            window.clearInterval(id)
+            if (autoGreetTimerRef.current !== null) {
+              window.clearTimeout(autoGreetTimerRef.current)
+              autoGreetTimerRef.current = null
+            }
+          }
         }, [startShow, readCurrentSessionId])
 
         // One stage at a time. The canvas node stays mounted between stages.
@@ -1851,22 +1927,25 @@ window.__ModuleLoader__.load({
           const canvas = canvasRef.current
           if (!canvas) return undefined
 
+          const isCountdown = stage === 'countdown'
           let ctrl = null
-          try {
-            ctrl = stage === 'fireworks'
-              ? startFireworks(canvas, {
-                onBurst: (strength) => {
-                  const synth = synthRef.current
-                  if (synth) { try { synth.boom(strength) } catch { /* ignore */ } }
-                },
-              })
-              : startStickman(canvas)
-          } catch {
-            ctrl = null
+          if (!isCountdown) {
+            try {
+              ctrl = stage === 'fireworks'
+                ? startFireworks(canvas, {
+                  onBurst: (strength) => {
+                    const synth = synthRef.current
+                    if (synth) { try { synth.boom(strength) } catch { /* ignore */ } }
+                  },
+                })
+                : startStickman(canvas)
+            } catch {
+              ctrl = null
+            }
+            setFallback(!ctrl)
           }
-          setFallback(!ctrl)
 
-          const duration = STAGE_DURATION[stage]
+          const duration = isCountdown ? (show.countdownMs || COUNTDOWN_MS) : STAGE_DURATION[stage]
           const timer = window.setTimeout(() => {
             if (step + 1 < show.stages.length) setStep(step + 1)
             else finish()
@@ -1897,7 +1976,8 @@ window.__ModuleLoader__.load({
 
         if (!show) return null
         const stage = show.stages[step] || show.stages[0]
-        const totalMs = show.stages.reduce((sum, name) => sum + (STAGE_DURATION[name] || 0), 0)
+        const countdownMs = show.countdownMs || COUNTDOWN_MS
+        const totalMs = show.stages.reduce((sum, name) => sum + (name === 'countdown' ? countdownMs : (STAGE_DURATION[name] || 0)), 0)
         let hint = t('skipHint')
         if (fallback) hint = t('noWebgl') + ' ' + hint
         if (audioError) hint = t('audioFailed') + ' · ' + hint
@@ -1915,7 +1995,10 @@ window.__ModuleLoader__.load({
             style: { animationDelay: '0s, ' + Math.max(0, totalMs - 650) + 'ms' },
           }),
           h('canvas', { ref: canvasRef, className: 'nye-ov-canvas', 'aria-hidden': 'true' }),
-          fallback
+          stage === 'countdown'
+            ? h(CountdownLayer, { durationMs: countdownMs, banner: t('banner'), label: t('countdownLabel') })
+            : null,
+          fallback && stage !== 'countdown'
             ? h('div', { className: 'nye-ov-fallback' }, stage === 'fireworks' ? t('fallbackTitle') : t('fallbackSwap'))
             : null,
           h('div', { className: 'nye-ov-controls' },
