@@ -43,14 +43,14 @@ window.__ModuleLoader__.load({
       banner: 'happy new yenr!',
       countdownLabel: '新年倒计时',
       tagline: '每年 1 月 1 日，为 DSH 放一场烟花。',
-      description: '每年 1 月 1 日自动触发：先来 10 秒新年倒计时，随后 WebGL 烟花和巨大的 happy new yenr! 标题一起登场，音频在后台播放（只播声音，不显示任何网页或播放器界面），模型也会被提醒对你说 happy new yenr happy new yenr。到了 2026→2027、2036→2037 这类跨年，还会进入第二阶段：火柴人把 2026 的 6 拿在左手、7 拿在右手，举在胸前，然后像 67 梗的手势那样，7 先抬上去再放下，接着 6 抬上去再放下，两边轮流在胸前上下摆动；两边抬到同样高，6 不会高过 7。最后把 6 扔掉，把 7 换上去，变成 2027。',
+      description: '每年 1 月 1 日自动触发：先来 10 秒静音的新年倒计时，倒计时结束才播放音频；随后 WebGL 烟花和巨大的 happy new yenr! 标题一起登场，音频在后台播放（只播声音，不显示任何网页或播放器界面），模型也会被提醒对你说 happy new yenr happy new yenr。到了 2026→2027、2036→2037 这类跨年，还会进入第二阶段：火柴人把 2026 的 6 拿在左手、7 拿在右手，举在胸前，然后像 67 梗的手势那样，7 先抬上去再放下，接着 6 抬上去再放下，两边轮流在胸前上下摆动；两边抬到同样高，6 不会高过 7。最后把 6 扔掉，把 7 换上去，变成 2027。',
       scheduleTitle: '自动触发',
       statusOnNewYear: '今天是 1 月 1 日，新年彩蛋正在生效。',
       statusPreview: '预览生效中：模型的新年提醒已生效。',
       statusIdle: '今天不是元旦，彩蛋在休息。',
       nextLabel: '下一次自动触发',
       previewTitle: '预览',
-      previewBody: '点击后先进入 10 秒倒计时，随后完整彩蛋登场：烟花、音效、火柴人 67 换字依次播放，同时让模型主动给你发送 happy new yenr happy new yenr。预览时火柴人阶段一定会出现，方便随时检查；自动触发时它只在 2026→2027、2036→2037 这类跨年出现。',
+      previewBody: '点击后先进入 10 秒倒计时（倒计时期间静音），倒计时结束才开始播放音乐；随后完整彩蛋登场：烟花、音效、火柴人 67 换字依次播放，同时让模型主动给你发送 happy new yenr happy new yenr。预览时火柴人阶段一定会出现，方便随时检查；自动触发时它只在 2026→2027、2036→2037 这类跨年出现。',
       previewButton: '预览完整彩蛋',
       previewStickmanButton: '只看火柴人 67',
       previewing: '彩蛋播放中…',
@@ -76,14 +76,14 @@ window.__ModuleLoader__.load({
       banner: 'happy new yenr!',
       countdownLabel: 'New Year countdown',
       tagline: 'A little fireworks show for DSH every January 1.',
-      description: 'Every January 1 the easter egg fires automatically: a 10-second New Year countdown comes first, then WebGL fireworks and a huge happy new yenr! title arrive, the soundtrack plays in the background as sound only with no webpage or player UI, and the model proactively says happy new yenr happy new yenr to you. When a year ending in 6 rolls over into one ending in 7 (2026 to 2027, 2036 to 2037, and so on), a second stage follows: a stick figure takes the 6 from 2026 into its left hand and holds a 7 in its right hand, both in front of its chest. It then does the 67 meme gesture: the 7 side goes up and down first, then the 6 side goes up and down, alternating at chest height, with both sides reaching exactly the same peak height so the 6 never rises above the 7. Finally the 6 is thrown away and the 7 is put in its place: 2027.',
+      description: 'Every January 1 the easter egg fires automatically: a silent 10-second New Year countdown comes first, and only after it ends does the music start; then WebGL fireworks and a huge happy new yenr! title arrive, the soundtrack plays in the background as sound only with no webpage or player UI, and the model proactively says happy new yenr happy new yenr to you. When a year ending in 6 rolls over into one ending in 7 (2026 to 2027, 2036 to 2037, and so on), a second stage follows: a stick figure takes the 6 from 2026 into its left hand and holds a 7 in its right hand, both in front of its chest. It then does the 67 meme gesture: the 7 side goes up and down first, then the 6 side goes up and down, alternating at chest height, with both sides reaching exactly the same peak height so the 6 never rises above the 7. Finally the 6 is thrown away and the 7 is put in its place: 2027.',
       scheduleTitle: 'Automatic trigger',
       statusOnNewYear: 'It is January 1 - the New Year easter egg is active today.',
       statusPreview: 'Preview active: the model\'s New Year reminder is in effect.',
       statusIdle: 'It is not New Year\'s Day - the easter egg is resting.',
       nextLabel: 'Next automatic trigger',
       previewTitle: 'Preview',
-      previewBody: 'Start with a 10-second countdown, then the whole easter egg plays: fireworks, sound and the stick figure 67 swap follow one another, and the model proactively sends you happy new yenr happy new yenr. Previews always include the stick-figure stage so you can check it any time; automatic triggers show it only for 2026 to 2027, 2036 to 2037 and so on.',
+      previewBody: 'Start with a silent 10-second countdown; the music begins only when the countdown ends. Then the whole easter egg plays: fireworks, sound and the stick figure 67 swap follow one another, and the model proactively sends you happy new yenr happy new yenr. Previews always include the stick-figure stage so you can check it any time; automatic triggers show it only for 2026 to 2027, 2036 to 2037 and so on.',
       previewButton: 'Preview full show',
       previewStickmanButton: 'Stick figure 67 only',
       previewing: 'Show is playing…',
@@ -1295,9 +1295,11 @@ window.__ModuleLoader__.load({
      * The soundtrack is a plain HTMLAudioElement that is never attached to the
      * DOM, so no video, player, or webpage interface is shown. The Host streams
      * the user's direct M4A link (falling back to Bilibili's audio if the signed
-     * link has expired) through ROUTE_PREFIX + '/audio'. `play()` must be called
-     * from a user gesture when the browser blocks autoplay; otherwise the
-     * overlay surfaces "Enable sound".
+     * link has expired) through ROUTE_PREFIX + '/audio'. During the countdown the
+     * element is only primed muted (so the browser's autoplay permission is
+     * obtained without making a sound); startAudible() resets it to the beginning
+     * and unmutes it when the countdown has ended. If the browser still blocks
+     * playback, the overlay surfaces "Enable sound".
      */
     function createBgmAudio(hooks) {
       const audio = new Audio()
@@ -1308,6 +1310,7 @@ window.__ModuleLoader__.load({
       let stopped = false
       let released = false
       let fadeTimer = null
+      let revealed = false
 
       const onPlaying = () => { if (!stopped && !released && hooks.onPlaying) hooks.onPlaying() }
       const onError = () => { if (!stopped && !released && hooks.onError) hooks.onError() }
@@ -1352,9 +1355,24 @@ window.__ModuleLoader__.load({
       }
 
       return {
-        play() { tryPlay() },
+        /** Buffer and start playback silently; no music is audible yet. */
+        primeSilently() {
+          if (stopped || released) return
+          revealed = false
+          try { audio.muted = true } catch { /* ignore */ }
+          tryPlay()
+        },
+        /** Called once when the countdown ends: start the soundtrack from 0:00, audibly. */
+        startAudible() {
+          if (stopped || released || revealed) return
+          revealed = true
+          try { audio.currentTime = 0 } catch { /* metadata may not be ready yet; it is already at the start */ }
+          try { audio.muted = false } catch { /* ignore */ }
+          tryPlay()
+        },
         retry() {
           if (released) return
+          try { audio.muted = !revealed } catch { /* ignore */ }
           try { if (audio.error) audio.load() } catch { /* ignore */ }
           tryPlay()
         },
@@ -1819,9 +1837,9 @@ window.__ModuleLoader__.load({
           const synth = createFireworkSynth()
           synthRef.current = synth
           try { synth.resume() } catch { /* ignore */ }
-          // Called synchronously inside a preview click, so the browser counts it
-          // as a user gesture; automatic triggers rely on the autoplay policy.
-          bgm.play()
+          // Countdown is silent: only prime the soundtrack muted now. It becomes
+          // audible from 0:00 when the countdown stage hands over to the show.
+          bgm.primeSilently()
 
           seqRef.current += 1
           setStep(0)
@@ -1943,6 +1961,10 @@ window.__ModuleLoader__.load({
               ctrl = null
             }
             setFallback(!ctrl)
+            // The countdown stage just ended (or this is the first visible stage):
+            // start the soundtrack from the beginning now, never during the countdown.
+            const bgm = bgmRef.current
+            if (bgm) { try { bgm.startAudible() } catch { /* ignore */ } }
           }
 
           const duration = isCountdown ? (show.countdownMs || COUNTDOWN_MS) : STAGE_DURATION[stage]
