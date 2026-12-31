@@ -3,7 +3,9 @@
  * Everything visual after the click stays in the browser:
  *   - Countdown: a 10-to-1 New Year countdown over the dark backdrop. Auto starts it
  *     10 seconds before local midnight; previews always start with the same countdown.
- *   - Stage 1: a WebGL fireworks show with a giant two-line "happy new yenr!" title.
+ *   - Stage 1: a WebGL fireworks show with a giant two-line "happy new yenr!" title
+ *     whose breathing scale and glow are driven in real time by the drum hits of
+ *     the soundtrack (low-frequency energy from an AnalyserNode beat envelope).
  *   - Stage 2 (years ...6 -> ...7 only, or when previewing): a WebGL stick figure
  *     takes the 6 out of 2026 into its left hand and holds a 7 in its right hand,
  *     both at chest height in front of the body. Then they do the 67 meme gesture: the 7 side rises and falls first, then
@@ -472,6 +474,7 @@ window.__ModuleLoader__.load({
       let height = 1
       let scale = 1
       let particles = []
+      let drumBreath = 0
       let disposed = false
       let raf = 0
       let last = 0
@@ -720,9 +723,16 @@ window.__ModuleLoader__.load({
         const appear = smoothstep(0.12, 0.72, elapsed)
         const disappear = 1 - smoothstep(total - 1.5, total - 0.22, elapsed)
         const textAlpha = Math.min(appear, disappear)
+        // Audio-reactive breathing: a drum hit pumps the title up and brightens it,
+        // then it exhales back while waiting for the next hit.
+        const drumTarget = textAlpha > 0.003 && typeof opts.getDrumLevel === 'function'
+          ? clamp(Number(opts.getDrumLevel()) || 0, 0, 1)
+          : 0
+        const breathK = drumTarget > drumBreath ? 0.38 : 0.09
+        drumBreath += (drumTarget - drumBreath) * breathK
         if (textAlpha > 0.003) {
           const jump = easeOutBack(clamp((elapsed - 0.12) / 0.72, 0, 1))
-          const pulse = 1 + 0.012 * Math.sin(elapsed * 3.4)
+          const pulse = 1 + 0.085 * drumBreath
           const textScale = (0.6 + 0.4 * jump) * pulse
           const angle = Math.sin(elapsed * 1.35) * 0.011
           const drawW = Math.min(width * 0.9, height * 1.5)
@@ -737,9 +747,10 @@ window.__ModuleLoader__.load({
           gl.uniform2f(sHalf, drawW / 2, drawH / 2)
           gl.uniform1f(sScale, textScale)
           gl.uniform1f(sAngle, angle)
-          gl.uniform3f(sTint, 1.08, 1.06, 1.04)
+          const glow = 1.06 + 0.4 * drumBreath
+          gl.uniform3f(sTint, glow, glow * 0.98, glow * 0.96)
           gl.uniform1f(sAlpha, textAlpha)
-          gl.uniform1f(sShimmer, 1)
+          gl.uniform1f(sShimmer, 1 + 0.9 * drumBreath)
           gl.uniform1f(sTime, elapsed)
           gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer)
           gl.enableVertexAttribArray(sUnit)
@@ -1311,6 +1322,17 @@ window.__ModuleLoader__.load({
       let released = false
       let fadeTimer = null
       let revealed = false
+      // Real-time drum analysis: the AudioContext taps the same element through an
+      // AnalyserNode and routes it on to the speakers. The WebGL title reads the
+      // returned low-frequency beat envelope to drive its breathing animation.
+      let audioCtx = null
+      let analyser = null
+      let freqData = null
+      let drumLevel = 0
+      let lastBeatAt = 0
+      let lastDrumCall = 0
+      let prevDrumEnergy = 0
+      let drumFloor = 0
 
       const onPlaying = () => { if (!stopped && !released && hooks.onPlaying) hooks.onPlaying() }
       const onError = () => { if (!stopped && !released && hooks.onError) hooks.onError() }
@@ -1323,6 +1345,12 @@ window.__ModuleLoader__.load({
         if (released) return
         released = true
         if (fadeTimer !== null) { window.clearTimeout(fadeTimer); fadeTimer = null }
+        const ctx = audioCtx
+        audioCtx = null
+        analyser = null
+        freqData = null
+        drumLevel = 0
+        try { if (ctx && ctx.state !== 'closed') ctx.close() } catch { /* ignore */ }
         audio.removeEventListener('playing', onPlaying)
         audio.removeEventListener('error', onError)
         audio.removeEventListener('ended', onEnded)
@@ -1354,11 +1382,57 @@ window.__ModuleLoader__.load({
         }
       }
 
+      /** Build the media-element tap once. If Web Audio is unavailable the element keeps its native output. */
+      function ensureAnalyser() {
+        if (analyser || released) return
+        const AudioCtor = window.AudioContext || window.webkitAudioContext
+        if (!AudioCtor) return
+        try {
+          const ctx = new AudioCtor()
+          const source = ctx.createMediaElementSource(audio)
+          const an = ctx.createAnalyser()
+          an.fftSize = 1024
+          an.smoothingTimeConstant = 0.3
+          an.minDecibels = -90
+          an.maxDecibels = -10
+          const data = new Uint8Array(an.frequencyBinCount)
+          source.connect(an)
+          an.connect(ctx.destination)
+          audioCtx = ctx
+          analyser = an
+          freqData = data
+        } catch {
+          // Restore native element output if the graph could not be completed.
+          try { if (audioCtx && audioCtx.state !== 'closed') audioCtx.close() } catch { /* ignore */ }
+          audioCtx = null
+          analyser = null
+          freqData = null
+        }
+      }
+
+      /** Try to unlock the Web Audio graph; surfaces the Enable sound control if it stays suspended. */
+      function resumeContext() {
+        const ctx = audioCtx
+        if (!ctx) return
+        try {
+          const p = ctx.resume()
+          if (p && typeof p.then === 'function') p.then(() => {
+            if (!stopped && !released && ctx.state === 'running' && hooks.onPlaying) hooks.onPlaying()
+          }, () => {})
+        } catch { /* ignore */ }
+        window.setTimeout(() => {
+          if (stopped || released || audioCtx !== ctx) return
+          if (ctx.state !== 'running' && hooks.onBlocked) hooks.onBlocked()
+        }, 450)
+      }
+
       return {
         /** Buffer and start playback silently; no music is audible yet. */
         primeSilently() {
           if (stopped || released) return
           revealed = false
+          ensureAnalyser()
+          resumeContext()
           try { audio.muted = true } catch { /* ignore */ }
           tryPlay()
         },
@@ -1368,13 +1442,54 @@ window.__ModuleLoader__.load({
           revealed = true
           try { audio.currentTime = 0 } catch { /* metadata may not be ready yet; it is already at the start */ }
           try { audio.muted = false } catch { /* ignore */ }
+          ensureAnalyser()
+          resumeContext()
           tryPlay()
         },
         retry() {
           if (released) return
           try { audio.muted = !revealed } catch { /* ignore */ }
           try { if (audio.error) audio.load() } catch { /* ignore */ }
+          ensureAnalyser()
+          resumeContext()
           tryPlay()
+        },
+        /**
+         * Low-frequency drum envelope in [0, 1]: instant attack on a kick/snare
+         * onset, exponential-ish decay until the next hit. Called from the
+         * fireworks render loop so the title can breathe with the beat.
+         */
+        getDrumLevel() {
+          if (!analyser || !freqData || stopped || released) return 0
+          analyser.getByteFrequencyData(freqData)
+          // fftSize 1024 at 44.1/48 kHz is about 43-47 Hz per bin: bins 1-6 are the
+          // kick/bass drum range, bins 7-18 add the snare body.
+          let low = 0
+          for (let i = 1; i <= 6; i++) low += freqData[i]
+          low /= 6 * 255
+          let mid = 0
+          for (let i = 7; i <= 18; i++) mid += freqData[i]
+          mid /= 12 * 255
+          const energy = low * 0.82 + mid * 0.18
+          const now = performance.now()
+          if (lastDrumCall === 0) {
+            lastDrumCall = now
+            drumFloor = Math.max(0.025, energy)
+            prevDrumEnergy = energy
+            return 0
+          }
+          const dt = Math.min(0.06, Math.max(0.001, (now - lastDrumCall) / 1000))
+          lastDrumCall = now
+          drumFloor = Math.max(0.025, drumFloor * 0.985 + energy * 0.015)
+          drumLevel = Math.max(0, drumLevel - dt * 2.7)
+          const rising = energy - prevDrumEnergy
+          if (now - lastBeatAt > 140 && energy > drumFloor * 1.28 + 0.02 && rising > 0.01) {
+            lastBeatAt = now
+            const strength = clamp(0.5 + (energy - drumFloor) * 3.2, 0.5, 1)
+            drumLevel = Math.max(drumLevel, strength)
+          }
+          prevDrumEnergy = energy
+          return drumLevel
         },
         stop(fadeMs) {
           if (stopped || released) return
@@ -1954,6 +2069,11 @@ window.__ModuleLoader__.load({
                   onBurst: (strength) => {
                     const synth = synthRef.current
                     if (synth) { try { synth.boom(strength) } catch { /* ignore */ } }
+                  },
+                  getDrumLevel: () => {
+                    const bgm = bgmRef.current
+                    if (!bgm || typeof bgm.getDrumLevel !== 'function') return 0
+                    try { return bgm.getDrumLevel() } catch { return 0 }
                   },
                 })
                 : startStickman(canvas)
